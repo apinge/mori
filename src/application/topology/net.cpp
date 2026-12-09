@@ -22,7 +22,6 @@
 #include "mori/application/topology/net.hpp"
 
 #include <filesystem>
-#include <regex>
 #include <string>
 #include <utility>
 
@@ -37,12 +36,11 @@ TopoSystemNet::TopoSystemNet() { Load(); }
 TopoSystemNet::~TopoSystemNet() {}
 
 PciBusId ParseBusIdFromSysfs(std::filesystem::path path) {
-  // Regex to match PCI BDF like 0000:8c:00.0
-  std::regex bdf_pattern(R"(^[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7]$)");
-
-  for (auto it = path; !it.empty(); it = it.parent_path()) {
-    auto comp = it.filename().string();
+  // The root is its own parent and has no filename to match.
+  while (path.has_relative_path()) {
+    auto comp = path.filename().string();
     if (IsBdfString(comp)) return PciBusId(comp);
+    path = path.parent_path();
   }
 
   return PciBusId(0);

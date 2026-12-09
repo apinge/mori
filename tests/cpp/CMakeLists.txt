@@ -36,6 +36,11 @@ target_include_directories(test_flat_yaml PUBLIC ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(test_flat_yaml PRIVATE gtest_main)
 add_test(NAME flat_yaml COMMAND test_flat_yaml)
 
+add_executable(test_sysfs_bus_id application/test_sysfs_bus_id.cpp)
+target_link_libraries(test_sysfs_bus_id PRIVATE mori_application gtest_main)
+add_test(NAME sysfs_bus_id COMMAND test_sysfs_bus_id)
+set_tests_properties(sysfs_bus_id PROPERTIES TIMEOUT 15)
+
 add_executable(test_transport_tcp application/test_transport_tcp.cpp)
 
 target_include_directories(test_transport_tcp
