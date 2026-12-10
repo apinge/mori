@@ -25,6 +25,27 @@
 
 #include "mori/application/topology/topology.hpp"
 
+// ParseBusIdFromSysfs must return, not loop forever at "/", when no component is a BDF.
+int TestParseBusIdFromSysfs() {
+  using mori::application::ParseBusIdFromSysfs;
+  using mori::application::PciBusId;
+  if (!(ParseBusIdFromSysfs(
+            "/sys/devices/pci0000:80/0000:80:01.1/0000:8c:00.0/infiniband/mlx5_0") ==
+        PciBusId("0000:8c:00.0"))) {
+    printf("ParseBusIdFromSysfs: PCI path parsed wrong\n");
+    return 1;
+  }
+  if (!(ParseBusIdFromSysfs("/sys/devices/virtual/infiniband/rxe0") == PciBusId(0))) {
+    printf("ParseBusIdFromSysfs: path without a BDF should give bus id 0\n");
+    return 1;
+  }
+  if (!(ParseBusIdFromSysfs("/") == PciBusId(0))) {
+    printf("ParseBusIdFromSysfs: \"/\" should give bus id 0\n");
+    return 1;
+  }
+  return 0;
+}
+
 int TestTopoNodeGpu() {
   mori::application::TopoSystem sys{};
   auto* gpuSys = sys.GetTopoSystemGpu();
@@ -61,4 +82,7 @@ int TestTopoNodeGpu() {
   return 0;
 }
 
-int main() { return TestTopoNodeGpu(); }
+int main() {
+  if (int rc = TestParseBusIdFromSysfs()) return rc;
+  return TestTopoNodeGpu();
+}
