@@ -36,6 +36,13 @@ target_include_directories(test_flat_yaml PUBLIC ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(test_flat_yaml PRIVATE gtest_main)
 add_test(NAME flat_yaml COMMAND test_flat_yaml)
 
+add_executable(test_topology_pci application/test_topology_pci.cpp)
+target_include_directories(test_topology_pci PUBLIC ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(test_topology_pci PRIVATE mori_application gtest_main)
+add_test(NAME topology_pci COMMAND test_topology_pci)
+# A sysfs walk that never ends must fail, not hang the run.
+set_tests_properties(topology_pci PROPERTIES TIMEOUT 60)
+
 add_executable(test_transport_tcp application/test_transport_tcp.cpp)
 
 target_include_directories(test_transport_tcp

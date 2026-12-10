@@ -111,6 +111,16 @@ jobs:
       - name: Build and install mori
         run: $CT exec $CONTAINER pip install .
 
+      - name: NIC sysfs PCI BDF tests
+        run: |
+          $CT exec $CONTAINER bash -c "
+            set -e
+            cd $GITHUB_WORKSPACE
+            cmake -B build_host -DBUILD_TESTS=ON -DBUILD_EXAMPLES=OFF -DBUILD_PYBINDS=OFF
+            cmake --build build_host -j --target test_topology_pci
+            timeout 60 ./build_host/tests/cpp/test_topology_pci
+          "
+
       # BUILD_CCO_SDMA is ON by default, so without this nothing builds the
       # compiled-out path any more: the `#else` in ccoSdmaSetupCommQueues, the
       # `#ifndef BUILD_CCO_SDMA` fallback in cco.hpp, and the skip rule in
